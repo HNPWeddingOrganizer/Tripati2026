@@ -79,9 +79,17 @@
         }
 
         @keyframes float {
-            0% { transform: translate(0, 0) scale(1); }
-            50% { transform: translate(50px, 35px) scale(1.08); }
-            100% { transform: translate(-35px, 50px) scale(0.92); }
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate(50px, 35px) scale(1.08);
+            }
+
+            100% {
+                transform: translate(-35px, 50px) scale(0.92);
+            }
         }
 
         /* --- GLASS SURFACES --- */
@@ -289,8 +297,15 @@
         }
 
         @keyframes questionFade {
-            from { opacity: 0.45; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0.45;
+                transform: translateY(4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         /* --- SWEETALERT2 EARTHY OVERRIDE --- */
@@ -334,7 +349,8 @@
             <!-- Header Sidebar -->
             <div class="px-5 flex items-center justify-between h-[72px] border-b border-[#F4D77D]/15">
                 <div class="sidebar-content flex items-center gap-2.5 overflow-hidden">
-                    <div class="w-9 h-9 rounded-xl bg-[#C8963E]/15 border border-[#C8963E]/35 flex items-center justify-center text-[#F4D77D] shrink-0">
+                    <div
+                        class="w-9 h-9 rounded-xl bg-[#C8963E]/15 border border-[#C8963E]/35 flex items-center justify-center text-[#F4D77D] shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
@@ -356,7 +372,8 @@
                 <button onclick="closeSidebar()" title="Tutup"
                     class="md:hidden text-[#D5B992] hover:text-[#F4D77D] p-2 rounded-xl hover:bg-[#F4D77D]/10 transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
                     </svg>
                 </button>
             </div>
@@ -412,14 +429,17 @@
                                     d="M4 6h16M4 12h16m-7 6h7"></path>
                             </svg>
                         </button>
-                        <div class="hidden sm:flex w-10 h-10 rounded-full bg-[#160F0C]/80 border border-[#F4D77D]/25 p-1 items-center justify-center shrink-0">
+                        <div
+                            class="hidden sm:flex w-10 h-10 rounded-full bg-[#160F0C]/80 border border-[#F4D77D]/25 p-1 items-center justify-center shrink-0">
                             <img src="https://upload.wikimedia.org/wikipedia/commons/3/36/Logo_DPPI.png" alt="Logo DPPI"
                                 class="h-full w-full object-contain"
                                 onerror="this.src='https://placehold.co/100/160F0C/F4D77D?text=DPPI'">
                         </div>
                         <div class="min-w-0">
-                            <h1 class="text-sm md:text-base font-bold title-gradient truncate" id="namaPeserta">Memuat...</h1>
-                            <p class="text-[11px] text-[#D5B992]/80 truncate font-mono" id="noPesertaDisplay">Loading...</p>
+                            <h1 class="text-sm md:text-base font-bold title-gradient truncate" id="namaPeserta">
+                                Memuat...</h1>
+                            <p class="text-[11px] text-[#D5B992]/80 truncate font-mono" id="noPesertaDisplay">Loading...
+                            </p>
                         </div>
                     </div>
 
@@ -428,16 +448,19 @@
                         <!-- Progress Pill -->
                         <div
                             class="hidden sm:flex items-center gap-2.5 bg-[#2D1E19]/65 border border-[#F4D77D]/18 rounded-2xl px-3.5 py-2">
-                            <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400">
+                            <div
+                                class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                 </svg>
                             </div>
                             <div class="leading-tight">
-                                <p class="text-[10px] uppercase tracking-wider text-[#D5B992]/80 font-semibold">Terjawab</p>
+                                <p class="text-[10px] uppercase tracking-wider text-[#D5B992]/80 font-semibold">Terjawab
+                                </p>
                                 <p class="text-sm font-extrabold text-[#F4D77D]">
-                                    <span id="progressCount">0</span><span class="text-[#D5B992]/60 font-medium">/<span id="totalSoalNav">0</span></span>
+                                    <span id="progressCount">0</span><span class="text-[#D5B992]/60 font-medium">/<span
+                                            id="totalSoalNav">0</span></span>
                                 </p>
                             </div>
                         </div>
@@ -446,14 +469,16 @@
                         <div id="timerBox"
                             class="bg-[#2D1E19]/75 border border-[#C8963E]/40 rounded-2xl px-3.5 py-2 shadow-lg transition-all">
                             <div class="flex items-center gap-2.5">
-                                <div class="w-8 h-8 rounded-xl gold-gradient-bg flex items-center justify-center text-[#160F0C] shadow-inner shrink-0">
+                                <div
+                                    class="w-8 h-8 rounded-xl gold-gradient-bg flex items-center justify-center text-[#160F0C] shadow-inner shrink-0">
                                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                                         <path
                                             d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.4 0-8-3.6-8-8s3.6-8 8-8 8 3.6 8 8-3.6 8-8 8zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z" />
                                     </svg>
                                 </div>
                                 <div class="leading-tight">
-                                    <p class="text-[10px] uppercase tracking-wider text-[#D5B992]/80 font-semibold">Sisa Waktu</p>
+                                    <p class="text-[10px] uppercase tracking-wider text-[#D5B992]/80 font-semibold">Sisa
+                                        Waktu</p>
                                     <p class="text-sm md:text-base font-extrabold text-[#F4D77D] tabular-nums tracking-wide"
                                         id="timer">--:--:--</p>
                                 </div>
@@ -480,18 +505,23 @@
                     <div id="loaderUjian" class="glass-card text-center py-20 px-6">
                         <div class="relative w-16 h-16 mx-auto mb-5 flex items-center justify-center">
                             <div class="absolute inset-0 rounded-full border-2 border-[#F4D77D]/15"></div>
-                            <div class="w-16 h-16 animate-spin rounded-full border-2 border-t-[#F4D77D] border-r-[#C8963E] border-b-transparent border-l-transparent"></div>
+                            <div
+                                class="w-16 h-16 animate-spin rounded-full border-2 border-t-[#F4D77D] border-r-[#C8963E] border-b-transparent border-l-transparent">
+                            </div>
                         </div>
-                        <p class="title-gradient font-bold text-base tracking-widest uppercase">Menyiapkan Ruang Ujian</p>
+                        <p class="title-gradient font-bold text-base tracking-widest uppercase">Menyiapkan Ruang Ujian
+                        </p>
                         <p class="text-xs text-[#D5B992]/80 mt-2">Mohon tunggu sebentar, soal sedang dimuat...</p>
                     </div>
 
                     <!-- Kotak Soal Ujian -->
                     <div id="ujianContentBox" class="glass-card overflow-hidden mb-6 hidden select-none">
                         <!-- Header Kartu Soal -->
-                        <div class="px-5 sm:px-7 py-4 bg-[#160F0C]/55 border-b border-[#F4D77D]/15 flex flex-wrap items-center justify-between gap-3">
+                        <div
+                            class="px-5 sm:px-7 py-4 bg-[#160F0C]/55 border-b border-[#F4D77D]/15 flex flex-wrap items-center justify-between gap-3">
                             <div class="flex items-center gap-3">
-                                <span class="gold-gradient-bg text-[#160F0C] font-extrabold text-sm px-3.5 py-1.5 rounded-full shadow-md">
+                                <span
+                                    class="gold-gradient-bg text-[#160F0C] font-extrabold text-sm px-3.5 py-1.5 rounded-full shadow-md">
                                     Soal <span id="currentSoalNo">1</span>
                                 </span>
                                 <span class="text-xs sm:text-sm text-[#D5B992] font-medium">
@@ -501,7 +531,8 @@
 
                             <div class="flex items-center gap-2.5">
                                 <!-- Kontrol Ukuran Font untuk Kenyamanan Membaca -->
-                                <div class="flex items-center bg-[#2D1E19]/80 border border-[#F4D77D]/20 rounded-full p-0.5" title="Atur ukuran teks soal">
+                                <div class="flex items-center bg-[#2D1E19]/80 border border-[#F4D77D]/20 rounded-full p-0.5"
+                                    title="Atur ukuran teks soal">
                                     <button type="button" id="btnFontDec" onclick="ubahUkuranFont(-1)"
                                         class="px-2.5 py-1 text-xs font-bold text-[#D5B992] hover:text-[#F4D77D] hover:bg-[#F4D77D]/10 rounded-full transition">A-</button>
                                     <span class="w-px h-3.5 bg-[#F4D77D]/20"></span>
@@ -523,7 +554,9 @@
                                 <p class="text-base sm:text-lg text-[#F5EFE6]">Memuat soal...</p>
                             </div>
 
-                            <div class="h-px w-full bg-gradient-to-r from-transparent via-[#F4D77D]/15 to-transparent mb-6"></div>
+                            <div
+                                class="h-px w-full bg-gradient-to-r from-transparent via-[#F4D77D]/15 to-transparent mb-6">
+                            </div>
 
                             <div class="space-y-3.5" id="pilihanContainer"></div>
                         </div>
@@ -534,7 +567,8 @@
                         <button id="btnPrev" disabled
                             class="btn-outline-earthy py-3.5 px-5 sm:px-7 text-sm flex items-center justify-center gap-2 flex-1 sm:flex-initial">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 19l-7-7 7-7"></path>
                             </svg>
                             <span>Sebelumnya</span>
                         </button>
@@ -543,14 +577,16 @@
                             class="btn-gold py-3.5 px-6 sm:px-8 text-sm flex items-center justify-center gap-2 flex-1 sm:flex-initial">
                             <span>Berikutnya</span>
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7">
+                                </path>
                             </svg>
                         </button>
 
                         <button id="btnSubmit"
                             class="btn-finish py-3.5 px-6 sm:px-8 text-sm items-center justify-center gap-2 flex-1 sm:flex-initial hidden">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+                                    d="M5 13l4 4L19 7"></path>
                             </svg>
                             <span>Selesai Ujian</span>
                         </button>
@@ -571,9 +607,12 @@
                     </div>
                     <span id="labelJenisUjian" class="font-semibold text-[#F4D77D] tracking-wide">UJIAN</span>
                 </div>
-                <p class="hidden sm:block text-[11px] tracking-wide">&copy; <span id="currentYear">2026</span> DPPI KOTA YOGYAKARTA</p>
+                <p class="hidden sm:block text-[11px] tracking-wide">&copy; <span id="currentYear">2026</span> DPPI KOTA
+                    YOGYAKARTA</p>
                 <div class="flex items-center gap-2 text-[11px]">
-                    <div id="syncDot" class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]"></div>
+                    <div id="syncDot"
+                        class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]">
+                    </div>
                     <span id="syncStatusText" class="text-emerald-300/90 font-medium">Terhubung</span>
                 </div>
             </footer>
@@ -585,7 +624,8 @@
         class="hidden fixed inset-0 bg-[#160F0C]/85 backdrop-blur-md flex items-center justify-center z-[60] p-4">
         <div class="glass-card max-w-md w-full overflow-hidden transform transition-all border border-[#F4D77D]/25">
             <div class="px-6 py-5 border-b border-[#F4D77D]/15 bg-[#160F0C]/55 flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-[#C8963E]/15 border border-[#C8963E]/40 flex items-center justify-center text-[#F4D77D]">
+                <div
+                    class="w-10 h-10 rounded-full bg-[#C8963E]/15 border border-[#C8963E]/40 flex items-center justify-center text-[#F4D77D]">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
@@ -611,17 +651,15 @@
                     Yakin ingin menyelesaikan ujian? Jawaban akan langsung disimpan ke sistem.
                 </p>
                 <div class="flex gap-3">
-                    <button id="btnBatal"
-                        class="flex-1 btn-outline-earthy py-3 text-sm">Batal</button>
-                    <button id="btnKonfirmasi"
-                        class="flex-1 btn-finish py-3 text-sm">Ya, Selesai</button>
+                    <button id="btnBatal" class="flex-1 btn-outline-earthy py-3 text-sm">Batal</button>
+                    <button id="btnKonfirmasi" class="flex-1 btn-finish py-3 text-sm">Ya, Selesai</button>
                 </div>
             </div>
         </div>
     </div>
 
     <script>
-        const API_URL = "https://script.google.com/macros/s/AKfycbxInBWqllNbKNNfTa8kY6rpAWIB634SLuA6oilcnKRKIL6Bg2vuHTgi0JanjSnqIS8/exec";
+        const API_URL = "https://script.google.com/macros/s/AKfycbxHC2xLT_O7SuZfr7W_AjRRQo1-M-js1-p0wI8wn2VrO3RpaOFlRcUATTpvE3a_exAQ/exec";
 
         const urlParams = new URLSearchParams(window.location.search);
         const selectedExamType = urlParams.get('jenis') || 'PIP';
@@ -686,7 +724,7 @@
                 localStorage.removeItem(key);
                 sessionStorage.removeItem(key);
                 sessionStorage.removeItem('examState_' + selectedExamType);
-            } catch (e) {}
+            } catch (e) { }
         }
 
         function setSyncIndicator(state) {
@@ -828,7 +866,7 @@
 
             Promise.all([
                 fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "getWaktuUjian", jenis: selectedExamType }) }).then(r => r.json()).catch(() => ({ success: false })),
-                fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "loadSoal", jenis: selectedExamType }) }).then(r => r.json()),
+                fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "loadSoal", jenis: selectedExamType, nik: user.nik }) }).then(r => r.json()),
                 fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "getStoredAnswers", nik: user.nik, jenis: selectedExamType }) }).then(r => r.json()).catch(() => ({ success: false }))
             ])
                 .then(([waktuRes, soalRes, savedRes]) => {
@@ -868,6 +906,10 @@
                     }
 
                     soalData = soalRes.data;
+                    const activeSoalSet = new Set(soalData.map(s => String(s.no)));
+                    Object.keys(jawabanPeserta).forEach(no => {
+                        if (!activeSoalSet.has(String(no))) delete jawabanPeserta[no];
+                    });
                     const savedOpsiOrder = (!wasAdminReset && savedState && savedState.opsiOrderMap) ? savedState.opsiOrderMap : {};
 
                     soalData.forEach(soal => {
@@ -1050,18 +1092,16 @@
                 div.innerHTML = `
                     <label class="flex items-center cursor-pointer w-full gap-3.5">
                         <input type="radio" name="jawaban" value="${opsi.key}" ${isChecked ? 'checked' : ''} class="sr-only">
-                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl font-bold text-sm shrink-0 transition-all ${
-                            isChecked
-                                ? 'gold-gradient-bg text-[#160F0C] shadow-md scale-105'
-                                : 'bg-[#2D1E19] text-[#D5B992] border border-[#F4D77D]/20 group-hover:border-[#C8963E] group-hover:text-[#F4D77D]'
-                        }">${hurufTampil[i]}</span>
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl font-bold text-sm shrink-0 transition-all ${isChecked
+                        ? 'gold-gradient-bg text-[#160F0C] shadow-md scale-105'
+                        : 'bg-[#2D1E19] text-[#D5B992] border border-[#F4D77D]/20 group-hover:border-[#C8963E] group-hover:text-[#F4D77D]'
+                    }">${hurufTampil[i]}</span>
                         <div class="flex items-center justify-between gap-3 w-full">
                             ${displayKonten}
-                            <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all ${
-                                isChecked
-                                    ? 'bg-[#C8963E] text-[#160F0C]'
-                                    : 'border border-[#D5B992]/30 group-hover:border-[#C8963E]/60'
-                            }">
+                            <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all ${isChecked
+                        ? 'bg-[#C8963E] text-[#160F0C]'
+                        : 'border border-[#D5B992]/30 group-hover:border-[#C8963E]/60'
+                    }">
                                 ${isChecked ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>' : ''}
                             </span>
                         </div>
