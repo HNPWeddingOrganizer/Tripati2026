@@ -877,23 +877,28 @@
 
     <script>
         // KONFIGURASI API URL (GANTI DENGAN URL APPS SCRIPT ANDA)
-        const API_URL = "https://script.google.com/macros/s/AKfycbw6ouu84_tFyJhDQ2L9ICT6Oc95NGaY18jCPB2WLwpWIe56CIZEJO1RmJAbTLoCgPA/exec";
+        const API_URL = "https://script.google.com/macros/s/AKfycbxpZSgAPnxuoAmqAyu_U_U_ueweOHBDypu7onaAz_fGHi77oiwkhKx1qJS7vZyLA9aH/exec";
         const BHINNEKASTRA_DETAIL_URL = "https://dppi-pendaftaranbhinnekastra2026.vercel.app/detail.html";
 
         let user = {};
         let selectedExamType = '';
         let isPortalTransitioning = false;
 
-        // Reset overlay jika user kembali menggunakan tombol Back browser (bfcache)
-        window.addEventListener('pageshow', () => {
-            isPortalTransitioning = false;
-            const overlay = document.getElementById('bhinnekastraPortalOverlay');
-            if (overlay) {
-                overlay.classList.remove('active', 'warping');
-                overlay.setAttribute('aria-hidden', 'true');
-                document.body.style.overflow = '';
-            }
-        });
+       window.addEventListener('pageshow', (event) => {
+    isPortalTransitioning = false;
+    const overlay = document.getElementById('bhinnekastraPortalOverlay');
+    if (overlay) {
+        overlay.classList.remove('active', 'warping');
+        overlay.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    }
+
+    // Refresh status ujian jika kembali ke layar Exam Action lewat tombol Back
+    const examView = document.getElementById('examActionView');
+    if (event.persisted && examView && !examView.classList.contains('hidden') && selectedExamType && user.nik) {
+        pilihUjian(selectedExamType);
+    }
+});
 
         // Konversi URL foto (sama seperti logika detailfix8.html)
         function resolveProfilePhoto(rawUrl, nama) {
