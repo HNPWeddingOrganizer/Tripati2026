@@ -547,7 +547,7 @@
 
     <script>
         // KONFIGURASI API URL (GANTI DENGAN URL APPS SCRIPT ANDA)
-        const API_URL = "https://script.google.com/macros/s/AKfycbw6ouu84_tFyJhDQ2L9ICT6Oc95NGaY18jCPB2WLwpWIe56CIZEJO1RmJAbTLoCgPA/exec";
+        const API_URL = "https://script.google.com/macros/s/AKfycbxpZSgAPnxuoAmqAyu_U_U_ueweOHBDypu7onaAz_fGHi77oiwkhKx1qJS7vZyLA9aH/exec";
 
         // AMBIL PARAMETER DARI URL VERCEL
         const urlParams = new URLSearchParams(window.location.search);
@@ -608,53 +608,54 @@
             }
         }
 
-        // Mengambil Statistik Nilai dari Server
-        function fetchServerData(noPeserta) {
-            fetch(API_URL, {
-                method: "POST",
-                body: JSON.stringify({ action: "getDataHasilSiswa", noPeserta: noPeserta, jenis: jenisUjian })
-            })
-            .then(res => res.json())
-            .then(res => {
-                if (res.success) {
-                    const hasilServer = {
-                        nilai: res.nilai,
-                        benar: res.benar,
-                        salah: res.salah,
-                        totalSoal: res.totalSoal
-                    };
-                    const pesertaServer = {
-                        nama: res.nama || '-',
-                        noPeserta: noPeserta
-                    };
-                    sessionStorage.setItem('peserta', JSON.stringify(pesertaServer));
+      function fetchServerData(noPeserta) {
+    Promise.all([
+        fetch(API_URL, {
+            method: "POST",
+            body: JSON.stringify({ action: "getDataHasilSiswa", noPeserta: noPeserta, jenis: jenisUjian })
+        }).then(r => r.json()),
+        fetch(API_URL, {
+            method: "POST",
+            body: JSON.stringify({ action: "loadSoal", jenis: jenisUjian, nik: noPeserta })
+        }).then(r => r.json()).catch(() => ({ success: false })),
+        fetch(API_URL, {
+            method: "POST",
+            body: JSON.stringify({ action: "getStoredAnswers", nik: noPeserta, jenis: jenisUjian })
+        }).then(r => r.json()).catch(() => ({ success: false }))
+    ])
+    .then(([res, soalRes, storedRes]) => {
+        if (res.success) {
+            const jawabanDetail = (storedRes && storedRes.success && storedRes.data) ? storedRes.data : {};
+            const hasilServer = {
+                nilai: res.nilai,
+                benar: res.benar,
+                salah: res.salah,
+                totalSoal: res.totalSoal,
+                jawabanDetail: jawabanDetail
+            };
+            const pesertaServer = {
+                nama: res.nama || '-',
+                noPeserta: noPeserta
+            };
+            sessionStorage.setItem('peserta', JSON.stringify(pesertaServer));
+            sessionStorage.setItem('hasilUjian_' + jenisUjian, JSON.stringify(hasilServer));
 
-                    renderUI(pesertaServer, hasilServer);
+            renderUI(pesertaServer, hasilServer);
 
-                    // Ambil Soal dari Server (untuk pembahasan) jika belum ada di cache
-                    if (!sessionStorage.getItem('soalData_' + jenisUjian)) {
-                        fetch(API_URL, {
-                            method: "POST",
-                            body: JSON.stringify({ action: "loadSoal", jenis: jenisUjian })
-                        })
-                        .then(r => r.json())
-                        .then(dataSoal => {
-                            if (dataSoal.success && dataSoal.data) {
-                                sessionStorage.setItem('soalData_' + jenisUjian, JSON.stringify(dataSoal.data));
-                                enablePembahasanButton();
-                            }
-                        });
-                    } else {
-                        enablePembahasanButton();
-                    }
-                } else {
-                    Swal.fire({ icon: 'error', title: 'Error', text: res.message, confirmButtonColor: '#9D446E' }).then(kembaliKeHome);
-                }
-            })
-            .catch(err => {
-                Swal.fire({ icon: 'error', title: 'Error', text: err.message, confirmButtonColor: '#9D446E' }).then(kembaliKeHome);
-            });
+            if (soalRes && soalRes.success && Array.isArray(soalRes.data)) {
+                sessionStorage.setItem('soalData_' + jenisUjian, JSON.stringify(soalRes.data));
+                enablePembahasanButton();
+            } else if (sessionStorage.getItem('soalData_' + jenisUjian)) {
+                enablePembahasanButton();
+            }
+        } else {
+            Swal.fire({ icon: 'error', title: 'Error', text: res.message, confirmButtonColor: '#9D446E' }).then(kembaliKeHome);
         }
+    })
+    .catch(err => {
+        Swal.fire({ icon: 'error', title: 'Error', text: err.message, confirmButtonColor: '#9D446E' }).then(kembaliKeHome);
+    });
+}
 
         function enablePembahasanButton() {
             const btn = document.getElementById('btnPembahasan');
