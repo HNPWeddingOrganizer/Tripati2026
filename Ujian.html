@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/a/a0/Logo_dppi_512.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-     <script>
+    <script>
         // 1. Blokir Klik Kanan (Context Menu)
         document.addEventListener("contextmenu", e => e.preventDefault());
 
@@ -28,7 +28,7 @@
         setInterval(() => {
             try { (function () { return false; }['constructor']('debugger')()); } catch (e) { }
         }, 100);
-  </script>
+    </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
@@ -680,10 +680,10 @@
     </div>
 
     <script>
-        const API_URL = "https://script.google.com/macros/s/AKfycbxvaCWw0wuKJ3EAM6wdqXqQq-UJwq8d1T4lITOZ_6CNofZA62gSICjfA7vreOaM2ynQ/exec";
+        const API_URL = "https://script.google.com/macros/s/AKfycbxSJF7r_KjSiw4I5czB0RNJ8aXYvxGDLTBATkFUnbjLFCyU5uprpU1MDrnkJ1F6xqCS/exec";
 
         const urlParams = new URLSearchParams(window.location.search);
-        const selectedExamType = urlParams.get('jenis') || 'PIP';
+        const selectedExamType = (urlParams.get('jenis') || 'PIP').toUpperCase();
         const urlNik = urlParams.get('nik');
 
         let user = {};
@@ -691,6 +691,7 @@
         let soalData = [], currentIndex = 0, jawabanPeserta = {}, sisaDetik = 0, timerInterval, stateSaveInterval;
         let ujianTelahDisubmit = false, sidebarCollapsed = false;
         let serverSyncTimer = null;
+        let acknowledgedResetAt = 0;
 
         // Pengaturan ukuran font baca (0: Standar, 1: Besar, 2: Ekstra Besar)
         let fontLevel = 0;
@@ -700,6 +701,40 @@
         function ubahUkuranFont(delta) {
             fontLevel = Math.max(0, Math.min(2, fontLevel + delta));
             if (soalData.length > 0) tampilkanSoal(currentIndex, false);
+        }
+
+        // ==========================================
+        // PENGACAKAN DETERMINISTIK (URUTAN OPSI KONSISTEN)
+        // ==========================================
+        function hashSeedString(str) {
+            let h = 2166136261;
+            const s = String(str || '');
+            for (let i = 0; i < s.length; i++) {
+                h ^= s.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return h >>> 0;
+        }
+
+        function createSeededRng(seedStr) {
+            let a = hashSeedString(seedStr) || 1;
+            return function () {
+                a |= 0;
+                a = (a + 0x6D2B79F5) | 0;
+                let t = Math.imul(a ^ (a >>> 15), 1 | a);
+                t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+        }
+
+        function deterministicShuffle(array, seedStr) {
+            const copy = array.slice();
+            const rng = createSeededRng(seedStr);
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(rng() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
         }
 
         // ==========================================
@@ -714,8 +749,10 @@
             const cleaned = {};
             if (!rawObj || typeof rawObj !== 'object') return cleaned;
             Object.entries(rawObj).forEach(([k, v]) => {
-                if (v !== null && v !== undefined && String(v).trim() !== '') {
-                    cleaned[String(k)] = String(v).trim();
+                const cleanK = String(k).trim();
+                const cleanV = String(v ?? '').trim().toUpperCase();
+                if (cleanK !== '' && cleanV !== '') {
+                    cleaned[cleanK] = cleanV;
                 }
             });
             return cleaned;
@@ -773,7 +810,7 @@
             const key = getPersistentStorageKey();
             const opsiOrderMap = {};
             soalData.forEach(s => {
-                if (s.opsiAcak) opsiOrderMap[String(s.no)] = s.opsiAcak.map(o => o.key);
+                if (s.opsiAcak) opsiOrderMap[String(s.no).trim()] = s.opsiAcak.map(o => o.key);
             });
 
             const payload = {
@@ -784,6 +821,7 @@
                 currentIndex: isSubmitted ? 0 : currentIndex,
                 submitted: isSubmitted,
                 opsiOrderMap: opsiOrderMap,
+                acknowledgedResetAt: acknowledgedResetAt,
                 updatedAt: Date.now()
             };
 
@@ -868,21 +906,13 @@
                 .catch(() => window.location.href = "index.html");
         };
 
-        function shuffleArray(array) {
-            let idx = array.length, rndIdx;
-            while (idx != 0) {
-                rndIdx = Math.floor(Math.random() * idx); idx--;
-                [array[idx], array[rndIdx]] = [array[rndIdx], array[idx]];
-            }
-            return array;
-        }
-
         function mulaiUjian() {
             const savedState = loadLocalSavedState();
 
             if (savedState) {
                 jawabanPeserta = cleanAnswersMap(savedState.jawabanPeserta);
                 currentIndex = savedState.submitted ? 0 : (Number(savedState.currentIndex) || 0);
+                acknowledgedResetAt = Number(savedState.acknowledgedResetAt) || 0;
             }
 
             Promise.all([
@@ -894,12 +924,17 @@
                     const defaultDetik = ((waktuRes && waktuRes.success && waktuRes.waktu) ? Number(waktuRes.waktu) : 60) * 60;
                     const serverUpdatedAt = (savedRes && savedRes.updatedAt) ? Number(savedRes.updatedAt) : 0;
                     const localUpdatedAt = (savedState && savedState.updatedAt) ? Number(savedState.updatedAt) : 0;
-                    const wasAdminReset = Boolean(savedRes && savedRes.isReset && serverUpdatedAt >= localUpdatedAt);
+
+                    // Deteksi reset memakai timestamp server (tanpa terpengaruh selisih jam HP/laptop)
+                    const wasAdminReset = Boolean(
+                        savedRes && savedRes.isReset && serverUpdatedAt > acknowledgedResetAt
+                    );
 
                     if (wasAdminReset) {
                         clearSavedState();
                         jawabanPeserta = {};
                         currentIndex = 0;
+                        acknowledgedResetAt = serverUpdatedAt;
                     } else if (savedRes && savedRes.success && savedRes.data && typeof savedRes.data === 'object') {
                         const serverAnswers = cleanAnswersMap(savedRes.data);
                         if (serverUpdatedAt > localUpdatedAt) {
@@ -927,13 +962,15 @@
                     }
 
                     soalData = soalRes.data;
-                    const activeSoalSet = new Set(soalData.map(s => String(s.no)));
+                    const activeSoalSet = new Set(soalData.map(s => String(s.no).trim()));
                     Object.keys(jawabanPeserta).forEach(no => {
-                        if (!activeSoalSet.has(String(no))) delete jawabanPeserta[no];
+                        if (!activeSoalSet.has(String(no).trim())) delete jawabanPeserta[no];
                     });
                     const savedOpsiOrder = (!wasAdminReset && savedState && savedState.opsiOrderMap) ? savedState.opsiOrderMap : {};
+                    const nikSeed = String(user.nik || urlNik || 'guest').trim();
 
                     soalData.forEach(soal => {
+                        const noKey = String(soal.no).trim();
                         let opsiMap = {};
                         let opsiArray = [];
                         if (soal.opsiA) { opsiMap['A'] = { key: 'A', teks: soal.opsiA }; opsiArray.push(opsiMap['A']); }
@@ -941,11 +978,12 @@
                         if (soal.opsiC) { opsiMap['C'] = { key: 'C', teks: soal.opsiC }; opsiArray.push(opsiMap['C']); }
                         if (soal.opsiD) { opsiMap['D'] = { key: 'D', teks: soal.opsiD }; opsiArray.push(opsiMap['D']); }
 
-                        const savedOrder = savedOpsiOrder[String(soal.no)];
+                        const savedOrder = savedOpsiOrder[noKey];
                         if (Array.isArray(savedOrder) && savedOrder.length === opsiArray.length && savedOrder.every(k => opsiMap[k])) {
                             soal.opsiAcak = savedOrder.map(k => opsiMap[k]);
                         } else {
-                            soal.opsiAcak = shuffleArray(opsiArray);
+                            // Urutan opsi deterministik per peserta + soal sehingga tetap sama saat mulai ulang
+                            soal.opsiAcak = deterministicShuffle(opsiArray, `${nikSeed}_${selectedExamType}_OPSI_${noKey}`);
                         }
                     });
 
@@ -1100,10 +1138,10 @@
             `;
 
             const hurufTampil = ['A', 'B', 'C', 'D'];
-            const soalKey = String(soal.no);
+            const soalKey = String(soal.no).trim();
 
             soal.opsiAcak.forEach((opsi, i) => {
-                const isChecked = String(jawabanPeserta[soalKey] || '').trim() === String(opsi.key).trim();
+                const isChecked = String(jawabanPeserta[soalKey] || '').trim().toUpperCase() === String(opsi.key).trim().toUpperCase();
                 const displayKonten = isImageUrl(opsi.teks)
                     ? `<img src="${opsi.teks}" class="max-h-36 w-auto rounded-xl border border-[#F4D77D]/20 ml-1">`
                     : `<span class="flex-1 ${optionFontClasses[fontLevel]} leading-relaxed ${isChecked ? 'text-[#F4D77D] font-medium' : 'text-[#F5EFE6]/90'}">${opsi.teks}</span>`;
@@ -1152,7 +1190,7 @@
 
         function simpanJawaban(jawaban) {
             const soal = soalData[currentIndex];
-            jawabanPeserta[String(soal.no)] = jawaban;
+            jawabanPeserta[String(soal.no).trim()] = String(jawaban).trim().toUpperCase();
             updateStatusJawaban();
             updatePetaSoal();
             updateProgressCount();
@@ -1168,7 +1206,6 @@
             if (serverSyncTimer) clearTimeout(serverSyncTimer);
             document.getElementById('modalSubmit').classList.add('hidden');
 
-            // Simpan jawaban lokal sebagai state tersubmit agar tidak hilang jika masuk lagi
             saveState(true);
 
             Swal.fire({
@@ -1193,12 +1230,11 @@
                 .then(r => r.json())
                 .then(res => {
                     if (res.success) {
-                        const hasilLengkap = { ...res, jawabanDetail: jawabanPeserta };
+                        const hasilLengkap = { ...res, jawabanDetail: res.jawabanDetail || jawabanPeserta };
                         sessionStorage.setItem('peserta', JSON.stringify({ nama: user.nama || '-', noPeserta: user.nik || '-' }));
                         sessionStorage.setItem('hasilUjian_' + selectedExamType, JSON.stringify(hasilLengkap));
                         sessionStorage.setItem('soalData_' + selectedExamType, JSON.stringify(soalData));
 
-                        // Pertahankan jawaban tersimpan di localStorage agar tetap muncul saat masuk lagi
                         saveState(true);
 
                         Swal.fire({
@@ -1237,7 +1273,7 @@
         function updateStatusJawaban() {
             if (!soalData || !soalData[currentIndex]) return;
             const s = document.getElementById('statusJawaban');
-            if (jawabanPeserta[String(soalData[currentIndex].no)]) {
+            if (jawabanPeserta[String(soalData[currentIndex].no).trim()]) {
                 s.textContent = '✓ Sudah Dijawab';
                 s.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
             } else {
@@ -1272,7 +1308,7 @@
         function updatePetaSoal() {
             document.querySelectorAll('#petaSoal button').forEach((btn, i) => {
                 if (!soalData[i]) return;
-                const dijawab = jawabanPeserta[String(soalData[i].no)];
+                const dijawab = jawabanPeserta[String(soalData[i].no).trim()];
                 let cls = 'soal-btn ';
                 if (i === currentIndex) {
                     cls += 'soal-btn-active';
